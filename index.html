@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App de Planejamento Inicial da Empresa Rural</title>
+    
+    <style>
+        :root { 
+            --verde: #2f6b3f; 
+            --verde-escuro: #214d2d; 
+            --verde-claro: #e8f3ea; 
+            --cinza: #f4f6f4; 
+            --texto: #1f2d1f; 
+            --alerta: #fff3cd; 
+            --risco: #fdeaea; 
+            --ok: #e7f7ef; 
+        } 
+        * { box-sizing: border-box; } 
+        body { 
+            margin: 0; 
+            font-family: Arial, Helvetica, sans-serif; 
+            background: var(--cinza); 
+            color: var(--texto); 
+            line-height: 1.5; 
+        } 
+        header { 
+            background: linear-gradient(135deg, var(--verde), var(--verde-escuro)); 
+            color: #fff; 
+            padding: 30px 18px; 
+            text-align: center; 
+        } 
+        header h1 { margin: 0 0 8px; font-size: 28px; } 
+        header p { margin: 0 auto; max-width: 880px; font-size: 16px; } 
+        main { max-width: 1120px; margin: 22px auto; padding: 0 14px 50px; } 
+        section { 
+            background: #fff; 
+            border-radius: 14px; 
+            padding: 22px; 
+            margin-bottom: 18px; 
+            box-shadow: 0 3px 12px rgba(0,0,0,.08); 
+        } 
+        h2 { color: var(--verde); margin: 0 0 10px; } 
+        h3 { margin: 18px 0 8px; color: var(--verde-escuro); } 
+        .intro { 
+            background: var(--verde-claro); 
+            border-left: 5px solid var(--verde); 
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        } 
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 14px; 
+        } 
+        label { display: block; margin: 12px 0 5px; font-weight: bold; } 
+        input, textarea, select { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #bfc7bf; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-family: inherit; 
+            background: #fff; 
+        } 
+        textarea { min-height: 88px; resize: vertical; } 
+        small { color: #555; display: block; margin-top: 4px; } 
+        .card { 
+            border: 1px solid #dce5dc; 
+            border-radius: 12px; 
+            padding: 14px; 
+            background: #fbfdfb; 
+        } 
+        .score-row { 
+            display: grid; 
+            grid-template-columns: 1.5fr 90px 2fr; 
+            gap: 12px; 
+            align-items: center; 
+            padding: 10px 0; 
+            border-bottom: 1px solid #edf0ed; 
+        } 
+        .score-row:last-child { border-bottom: none; } 
+        .score-row input { text-align: center; } 
+        .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } 
+        button { 
+            background: var(--verde); 
+            color: #fff; 
+            border: none; 
+            border-radius: 9px; 
+            padding: 12px 16px; 
+            font-size: 15px; 
+            cursor: pointer; 
+            font-weight: bold; 
+        } 
+        button:hover { background: var(--verde-escuro); } 
+        button.sec { background: #666; } 
+        button.sec:hover { background: #444; } 
+        
+        /* Estilização do Relatório na Tela */
+        #relatorio { 
+            display: none; 
+            white-space: pre-wrap; 
+            background: #fff; 
+            border: 1px solid #c2cdc2;
+            border-left: 6px solid var(--verde); 
+            padding: 25px; 
+            border-radius: 12px; 
+            margin-top: 18px; 
+            font-family: Arial, Helvetica, sans-serif; 
+            color: #333;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        } 
+        
+        .total-badge {
+            background: #e1ebe2;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--verde-escuro);
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px; 
+        } 
+        th, td { 
+            border: 1px solid #d9e2d9; 
+            padding: 9px; 
+            text-align: left; 
+            vertical-align: middle; 
+        } 
+        th { background: var(--verde-claro); } 
+        
+        @media (max-width: 760px) { 
+            .score-row { grid-template-columns: 1fr; } 
+            table, thead, tbody, th, td, tr { display: block; width: 100%; }
+            thead { display: none; }
+            tr { margin-bottom: 15px; border: 1px solid #ccc; padding: 10px; border-radius: 8px; }
+            td { border: none; padding: 6px 0; position: relative; }
+        } 
+        @media print { 
+            header, .btns, input, textarea, select, .no-print, .intro, small { 
+                display: none !important; 
+            } 
+            body { background: #fff; } 
+            section { box-shadow: none; border: none; margin: 0; padding: 0; } 
+            #relatorio { display: block !important; border: none; background: #fff; padding: 0; } 
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>App de Planejamento Inicial da Empresa Rural</h1>
+        <p>Ferramenta didática para diagnosticar a propriedade, priorizar problemas, definir objetivos, estruturar ações, indicadores e riscos.</p>
+    </header>
+
+    <main>
+        <div class="intro">
+            <h3>Como usar em aula</h3>
+            <p>Este app foi pensado para transformar os conceitos da aula em prática. O estudante ou produtor começa descrevendo a empresa rural, avalia os recursos produtivos, analisa o ambiente, monta uma matriz FOFA, prioriza problemas, define um objetivo SMART, constrói um plano 5W2H, estabelece indicadores e identifica riscos.</p>
+            <p><strong>Resultado esperado:</strong> ao final, o app gera um relatório de planejamento inicial que pode ser discutido em sala, usado como atividade ou aplicado a uma propriedade real.</p>
+        </div>
+
+        <!-- 1. Caracterização -->
+        <section> 
+            <h2>1. Caracterização da empresa rural</h2> 
+            <p>Antes de planejar, é necessário compreender a realidade da empresa rural. Aqui o objetivo é identificar a atividade principal, o tipo de propriedade, os recursos disponíveis e o estágio atual da gestão.</p> 
+            <div class="grid"> 
+                <div><label>Nome da propriedade</label><input id="nome" placeholder="Ex.: Sítio São José" /></div> 
+                <div><label>Atividade principal</label><input id="atividade" placeholder="Ex.: leite, soja, hortaliças, café" /></div> 
+                <div><label>Área aproximada (ha ou alqueires)</label><input id="area" placeholder="Ex.: 12 hectares" /></div> 
+                <div>
+                    <label>Tipo de exploração</label>
+                    <select id="tipo">
+                        <option>Agricultura familiar</option>
+                        <option>Pequena propriedade</option>
+                        <option>Média propriedade</option>
+                        <option>Grande propriedade</option>
+                        <option>Agroindústria rural</option>
+                        <option>Outro</option>
+                    </select>
+                </div> 
+                <div>
+                    <label>Finalidade econômica</label>
+                    <select id="finalidade">
+                        <option>Subsistência e venda parcial</option>
+                        <option>Comercialização local</option>
+                        <option>Fornecimento para cooperativa</option>
+                        <option>Fornecimento para agroindústria</option>
+                        <option>Exportação ou mercado amplo</option>
+                    </select>
+                </div> 
+                <div>
+                    <label>Nível atual de gestão</label>
+                    <select id="nivelGestao">
+                        <option>Gestão informal, baseada na experiência</option>
+                        <option>Gestão com anotações simples</option>
+                        <option>Gestão com planilhas</option>
+                        <option>Gestão com sistema ou software</option>
+                        <option>Gestão profissionalizada com indicadores</option>
+                    </select>
+                </div> 
+            </div> 
+        </section> 
+
+        <!-- 2. Recursos Produtivos -->
+        <section> 
+            <h2>2. Diagnóstico dos recursos produtivos</h2> 
+            <p>Na administração rural, os recursos produtivos precisam ser combinados de forma racional. Não basta possuir terra, máquinas ou mão de obra. É necessário verificar se esses recursos estão sendo bem utilizados e se contribuem para o resultado econômico.</p> 
+            <div class="grid"> 
+                <div class="card"><label>Terra</label><textarea id="terra" placeholder="Como a área está sendo usada? Existe área ociosa, degradada ou com baixa produtividade?"></textarea></div> 
+                <div class="card"><label>Trabalho</label><textarea id="trabalho" placeholder="Como está organizada a mão de obra? Há divisão de tarefas? Falta capacitação?"></textarea></div> 
+                <div class="card"><label>Capital</label><textarea id="capital" placeholder="Quais máquinas, instalações, equipamentos e recursos financeiros existem?"></textarea></div> 
+                <div class="card"><label>Tecnologia</label><textarea id="tecnologia" placeholder="Quais tecnologias são usadas? Há controle digital, análise de solo, irrigação, sensores, aplicativos?"></textarea></div> 
+                <div class="card"><label>Gestão</label><textarea id="gestao" placeholder="Como são feitos planejamento, controle de custos, registros, compras e vendas?"></textarea></div> 
+                <div class="card"><label>Principais desperdícios percebidos</label><textarea id="desperdicios" placeholder="Ex.: combustível, ração, fertilizantes, tempo, perdas pós-colheita, estoque mal controlado..."></textarea></div> 
+            </div> 
+        </section> 
+
+        <!-- 3. Autoavaliação -->
+        <section> 
+            <h2>3. Autoavaliação da gestão rural</h2> 
+            <p>Atribua uma nota de 0 a 10 para cada dimensão. O app usará essas notas para indicar prioridades de melhoria.</p> 
+            <div class="score-row"><strong>Planejamento</strong><input type="number" id="nPlanejamento" min="0" max="10" value="5" /><span>Capacidade de definir objetivos, prever recursos, organizar ações e reduzir improvisos.</span></div> 
+            <div class="score-row"><strong>Organização</strong><input type="number" id="nOrganizacao" min="0" max="10" value="5" /><span>Forma como tarefas, máquinas, pessoas, estoques e processos estão estruturados.</span></div> 
+            <div class="score-row"><strong>Direção e liderança</strong><input type="number" id="nDirecao" min="0" max="10" value="5" /><span>Capacidade de orientar, comunicar, motivar e coordenar pessoas na propriedade.</span></div> 
+            <div class="score-row"><strong>Controle</strong><input type="number" id="nControle" min="0" max="10" value="5" /><span>Acompanhamento de custos, produtividade, estoques, vendas, perdas e resultados.</span></div> 
+            <div class="score-row"><strong>Tecnologia</strong><input type="number" id="nTecnologia" min="0" max="10" value="5" /><span>Uso de ferramentas, dados, máquinas, sistemas ou inovação para melhorar a eficiência.</span></div> 
+            <div class="score-row"><strong>Tomada de decisão</strong><input type="number" id="nDecisao" min="0" max="10" value="5" /><span>Uso de informação, análise e planejamento para decidir, em vez de agir apenas por improviso.</span></div> 
+        </section> 
+
+        <!-- 4. FOFA -->
+        <section> 
+            <h2>4. Análise do ambiente e matriz FOFA</h2> 
+            <p>A empresa rural está inserida em um ambiente maior. Ela sofre influência do clima, mercado, tecnologia, políticas públicas, fornecedores, compradores e cadeia produtiva.</p> 
+            <div class="grid"> 
+                <div class="card"><h3>Forças</h3><textarea id="forcas" placeholder="O que a propriedade tem de positivo? Ex.: solo bom, experiência, localização, qualidade do produto..."></textarea></div> 
+                <div class="card"><h3>Fraquezas</h3><textarea id="fraquezas" placeholder="Quais limitações internas existem? Ex.: falta de controle, baixa tecnologia, máquinas antigas..."></textarea></div> 
+                <div class="card"><h3>Oportunidades</h3><textarea id="oportunidades" placeholder="Quais oportunidades externas existem? Ex.: cooperativa próxima, demanda regional, crédito rural..."></textarea></div> 
+                <div class="card"><h3>Ameaças</h3><textarea id="ameacas" placeholder="Quais riscos externos existem? Ex.: clima, oscilação de preço, custos de insumos, concorrência..."></textarea></div> 
+            </div> 
+            <label>Cadeia produtiva da atividade</label> 
+            <textarea id="cadeia" placeholder="Descreva fornecedores, produção, transporte, compradores, cooperativas, indústria e consumidor final."></textarea> 
+            <label>Políticas públicas que podem influenciar</label> 
+            <textarea id="politicas" placeholder="Ex.: crédito rural, seguro agrícola, assistência técnica, legislação ambiental, programas de incentivo."></textarea> 
+        </section> 
+
+        <!-- 5. Problemas -->
+        <section> 
+            <h2>5. Priorização dos problemas</h2> 
+            <p>Nem todo problema pode ser resolvido ao mesmo tempo. Liste até três problemas e dê notas de 1 a 5. A pontuação atualiza automaticamente.</p> 
+            <table> 
+                <thead>
+                    <tr>
+                        <th>Problema</th>
+                        <th style="width: 100px;">Impacto<br><small>1 a 5</small></th>
+                        <th style="width: 100px;">Urgência<br><small>1 a 5</small></th>
+                        <th style="width: 100px;">Facilidade<br><small>1 a 5</small></th>
+                        <th style="width: 90px;">Total</th>
+                    </tr>
+                </thead> 
+                <tbody> 
+                    <tr>
+                        <td><input id="p1" oninput="atualizarTotais()" placeholder="Ex.: não controlar custo de produção" /></td>
+                        <td><input type="number" id="p1i" oninput="atualizarTotais()" min="1" max="5" value="5" /></td>
+                        <td><input type="number" id="p1u" oninput="atualizarTotais()" min="1" max="5" value="5" /></td>
+                        <td><input type="number" id="p1f" oninput="atualizarTotais()" min="1" max="5" value="3" /></td>
+                        <td><div id="p1_total" class="total-badge">13</div></td>
+                    </tr> 
+                    <tr>
+                        <td><input id="p2" oninput="atualizarTotais()" placeholder="Ex.: baixa produtividade por hectare" /></td>
+                        <td><input type="number" id="p2i" oninput="atualizarTotais()" min="1" max="5" value="4" /></td>
+                        <td><input type="number" id="p2u" oninput="atualizarTotais()" min="1" max="5" value="4" /></td>
+                        <td><input type="number" id="p2f" oninput="atualizarTotais()" min="1" max="5" value="3" /></td>
+                        <td><div id="p2_total" class="total-badge">11</div></td>
+                    </tr> 
+                    <tr>
+                        <td><input id="p3" oninput="atualizarTotais()" placeholder="Ex.: desperdício de insumos" /></td>
+                        <td><input type="number" id="p3i" oninput="atualizarTotais()" min="1" max="5" value="4" /></td>
+                        <td><input type="number" id="p3u" oninput="atualizarTotais()" min="1" max="5" value="3" /></td>
+                        <td><input type="number" id="p3f" oninput="atualizarTotais()" min="1" max="5" value="4" /></td>
+                        <td><div id="p3_total" class="total-badge">11</div></td>
+                    </tr> 
+                </tbody> 
+            </table> 
+            <small>A pontuação considera impacto + urgência + facilidade. O problema com maior pontuação deve ser tratado prioritariamente abaixo.</small> 
+        </section> 
+
+        <!-- 6. SMART -->
+        <section> 
+            <h2>6. Objetivo SMART <span id="foco_problema" style="font-size: 14px; color: #666; font-weight: normal; margin-left: 10px;"></span></h2> 
+            <p>Transforme o problema prioritário identificado acima em um objetivo claro.</p> 
+            <div class="grid"> 
+                <div><label>Específico: o que exatamente será melhorado?</label><textarea id="smartS" placeholder="Ex.: implantar controle mensal dos custos da produção leiteira."></textarea></div> 
+                <div><label>Mensurável: como será medido?</label><textarea id="smartM" placeholder="Ex.: registrar 100% dos gastos com ração, medicamentos, energia e mão de obra."></textarea></div> 
+                <div><label>Alcançável: é possível realizar com os recursos atuais?</label><textarea id="smartA" placeholder="Ex.: será feito inicialmente em planilha gratuita, com apoio da família."></textarea></div> 
+                <div><label>Relevante: por que isso importa?</label><textarea id="smartR" placeholder="Ex.: permitirá saber se a atividade está gerando lucro real."></textarea></div> 
+                <div><label>Temporal: qual o prazo?</label><textarea id="smartT" placeholder="Ex.: iniciar no próximo mês e avaliar os primeiros resultados em 90 dias."></textarea></div> 
+            </div> 
+        </section> 
+
+        <!-- 7. 5W2H -->
+        <section> 
+            <h2>7. Plano de ação 5W2H</h2> 
+            <p>Agora transforme o objetivo em ação prática para solucionar a prioridade estabelecida.</p> 
+            <div class="grid"> 
+                <div><label>O quê será feito?</label><textarea id="wWhat" placeholder="Ação principal que será executada."></textarea></div> 
+                <div><label>Por que será feito?</label><textarea id="wWhy" placeholder="Justificativa da ação e resultado esperado."></textarea></div> 
+                <div><label>Onde será feito?</label><textarea id="wWhere" placeholder="Área, setor ou atividade da propriedade."></textarea></div> 
+                <div><label>Quando será feito?</label><textarea id="wWhen" placeholder="Prazo de início e conclusão."></textarea></div> 
+                <div><label>Quem será responsável?</label><textarea id="wWho" placeholder="Pessoa responsável pela execução e acompanhamento."></textarea></div> 
+                <div><label>Como será feito?</label><textarea id="wHow" placeholder="Passos necessários para executar a ação."></textarea></div> 
+                <div><label>Quanto custará?</label><textarea id="wHowMuch" placeholder="Custo estimado, recursos necessários ou observação de baixo custo."></textarea></div> 
+            </div> 
+        </section> 
+
+        <!-- 8. Indicadores -->
+        <section> 
+            <h2>8. Indicadores de acompanhamento</h2> 
+            <p>Sem controle, o planejamento vira intenção. Defina indicadores simples para acompanhar se a ação está gerando resultado.</p> 
+            <table> 
+                <thead><tr><th>Indicador</th><th>Situação atual</th><th>Meta</th><th>Frequência de acompanhamento</th></tr></thead> 
+                <tbody> 
+                    <tr><td><input id="ind1" placeholder="Ex.: custo por litro de leite" /></td><td><input id="ind1a" placeholder="Ex.: não medido" /></td><td><input id="ind1m" placeholder="Ex.: medir mensalmente" /></td><td><input id="ind1f" placeholder="Ex.: mensal" /></td></tr> 
+                    <tr><td><input id="ind2" placeholder="Ex.: produtividade por hectare" /></td><td><input id="ind2a" /></td><td><input id="ind2m" /></td><td><input id="ind2f" /></td></tr> 
+                    <tr><td><input id="ind3" placeholder="Ex.: perdas ou desperdícios" /></td><td><input id="ind3a" /></td><td><input id="ind3m" /></td><td><input id="ind3f" /></td></tr> 
+                </tbody> 
+            </table> 
+        </section> 
+
+        <!-- 9. Riscos -->
+        <section> 
+            <h2>9. Riscos e medidas preventivas</h2> 
+            <p>Planejar também significa prever dificuldades. Identifique riscos que podem impedir a execução do plano.</p> 
+            <div class="grid"> 
+                <div><label>Risco 1</label><textarea id="risco1" placeholder="Ex.: falta de disciplina para registrar dados."></textarea></div> 
+                <div><label>Como prevenir ou reduzir?</label><textarea id="prev1" placeholder="Ex.: definir um responsável e um dia fixo para atualizar os registros."></textarea></div> 
+                <div><label>Risco 2</label><textarea id="risco2" placeholder="Ex.: aumento no custo dos insumos."></textarea></div> 
+                <div><label>Como prevenir ou reduzir?</label><textarea id="prev2" placeholder="Ex.: pesquisar fornecedores, negociar compras e controlar estoque."></textarea></div> 
+            </div> 
+        </section> 
+
+        <!-- 10. Relatório e Botões -->
+        <section> 
+            <h2>10. Relatório final</h2> 
+            <p>Gere um relatório completo do planejamento inicial. Ele poderá ser usado como atividade, estudo de caso ou base para discussão em aula.</p> 
+            <div class="btns"> 
+                <button onclick="gerarRelatorio()">Gerar planejamento completo</button> 
+                <button class="sec" onclick="window.print()">Imprimir / salvar em PDF</button> 
+            </div> 
+            <div id="relatorio"></div> 
+        </section> 
+    </main>
+
+    <script>
+        function v(id){ 
+            return document.getElementById(id).value.trim() || 'Não informado'; 
+        } 
+        
+        function n(id){ 
+            const x = Number(document.getElementById(id).value); 
+            return isNaN(x) ? 0 : Math.max(0, Math.min(10, x)); 
+        } 
+        
+        function n5(id){ 
+            const x = Number(document.getElementById(id).value); 
+            return isNaN(x) ? 1 : Math.max(1, Math.min(5, x)); 
+        } 
+        
+        function mediaGestao(){ 
+            return ((n('nPlanejamento')+n('nOrganizacao')+n('nDirecao')+n('nControle')+n('nTecnologia')+n('nDecisao'))/6); 
+        } 
+        
+        function classificarMedia(m){ 
+            if(m >= 8) return 'Gestão inicial bem estruturada. A empresa rural já possui boa base administrativa, mas deve avançar em indicadores, análise de dados e melhoria contínua.'; 
+            if(m >= 6) return 'Gestão intermediária. Existem práticas importantes, mas ainda há fragilidades que podem gerar desperdícios, decisões por improviso e baixa previsibilidade.'; 
+            return 'Gestão frágil ou muito informal. A prioridade deve ser criar controles simples, organizar recursos, definir metas e acompanhar os resultados com regularidade.'; 
+        } 
+        
+        function prioridade(){ 
+            const ps = [ 
+                {p: document.getElementById('p1').value.trim() || 'Problema 1', s: n5('p1i') + n5('p1u') + n5('p1f')}, 
+                {p: document.getElementById('p2').value.trim() || 'Problema 2', s: n5('p2i') + n5('p2u') + n5('p2f')}, 
+                {p: document.getElementById('p3').value.trim() || 'Problema 3', s: n5('p3i') + n5('p3u') + n5('p3f')} 
+            ]; 
+            ps.sort((a,b) => b.s - a.s); 
+            return ps; 
+        } 
+
+        function atualizarTotais() {
+            const t1 = n5('p1i') + n5('p1u') + n5('p1f');
+            const t2 = n5('p2i') + n5('p2u') + n5('p2f');
+            const t3 = n5('p3i') + n5('p3u') + n5('p3f');
+            
+            document.getElementById('p1_total').textContent = t1;
+            document.getElementById('p2_total').textContent = t2;
+            document.getElementById('p3_total').textContent = t3;
+
+            const ps = prioridade();
+            document.getElementById('foco_problema').textContent = `(Foco: ${ps[0].p})`;
+        }
+        
+        function pontosAtencao(){ 
+            const arr = []; 
+            if(n('nPlanejamento') < 6) arr.push('Planejamento: a propriedade precisa definir objetivos, prioridades e prazos com mais clareza.'); 
+            if(n('nOrganizacao') < 6) arr.push('Organização: é necessário melhorar a distribuição de tarefas, uso de máquinas, estoques e processos.'); 
+            if(n('nDirecao') < 6) arr.push('Direção e liderança: a comunicação e a coordenação das pessoas precisam ser fortalecidas.'); 
+            if(n('nControle') < 6) arr.push('Controle: a propriedade deve acompanhar custos, produtividade, perdas, vendas e resultados com mais frequência.'); 
+            if(n('nTecnologia') < 6) arr.push('Tecnologia: existe oportunidade para usar ferramentas simples, como planilhas, aplicativos, análise de solo ou sistemas de controle.'); 
+            if(n('nDecisao') < 6) arr.push('Tomada de decisão: recomenda-se usar informações registradas e indicadores, Micro-decisões por intuição devem diminuir.'); 
+            return arr.length ? arr : ['Nenhuma dimensão ficou abaixo de 6. A recomendação é avançar para controles mais detalhados e indicadores de desempenho.']; 
+        } 
+        
+        function gerarRelatorio(){ 
+            const m = mediaGestao(); 
+            const ps = prioridade(); 
+            const texto = `=========================================================\n`+
+            `       PLANEJAMENTO INICIAL DA EMPRESA RURAL\n`+
+            `=========================================================\n\n`+ 
+            `1. CARACTERIZAÇÃO DA EMPRESA RURAL\n`+ 
+            `---------------------------------------------------------\n`+
+            `Propriedade: ${v('nome')}\nAtividade principal: ${v('atividade')}\nÁrea aproximada: ${v('area')}\nTipo de exploração: ${v('tipo')}\nFinalidade econômica: ${v('finalidade')}\nNível atual de gestão: ${v('nivelGestao')}\n\n`+ 
+            `2. DIAGNÓSTICO DOS RECURSOS PRODUTIVOS\n`+ 
+            `---------------------------------------------------------\n`+
+            `Terra: ${v('terra')}\nTrabalho: ${v('trabalho')}\nCapital: ${v('capital')}\nTecnologia: ${v('tecnologia')}\nGestão: ${v('gestao')}\nDesperdícios percebidos: ${v('desperdicios')}\n\n`+ 
+            `3. AUTOAVALIAÇÃO DA GESTÃO RURAL\n`+ 
+            `---------------------------------------------------------\n`+
+            `Planejamento: ${n('nPlanejamento')}/10  |  Organização: ${n('nOrganizacao')}/10\nDireção/Liderança: ${n('nDirecao')}/10  |  Controle: ${n('nControle')}/10\nTecnologia: ${n('nTecnologia')}/10  |  Tomada de decisão: ${n('nDecisao')}/10\n\n`+
+            `MÉDIA GERAL: ${m.toFixed(1)}/10\nAnálise Executiva: ${classificarMedia(m)}\n\n`+ 
+            `Pontos críticos a observar:\n- ${pontosAtencao().join('\n- ')}\n\n`+ 
+            `4. ANÁLISE AMBIENTAL (MATRIZ FOFA)\n`+ 
+            `---------------------------------------------------------\n`+
+            `[Forças]: ${v('forcas')}\n[Fraquezas]: ${v('fraquezas')}\n[Oportunidades]: ${v('oportunidades')}\n[Ameaças]: ${v('ameacas')}\n\n`+ 
+            `Cadeia produtiva de atuação: ${v('cadeia')}\nPolíticas públicas mapeadas: ${v('politicas')}\n\n`+ 
+            `5. HIERARQUIA DE PROBLEMAS (GUT Adaptado)\n`+ 
+            `---------------------------------------------------------\n`+
+            `1º Prioridade: ${ps[0].p} (Nota: ${ps[0].s} pts)\n2º Prioridade: ${ps[1].p} (Nota: ${ps[1].s} pts)\n3º Prioridade: ${ps[2].p} (Nota: ${ps[2].s} pts)\n\n`+ 
+            `6. OBJETIVO METODOLOGIA SMART (Foco na 1º Prioridade)\n`+ 
+            `---------------------------------------------------------\n`+ 
+            `- [S] Específico: ${v('smartS')}\n- [M] Mensurável: ${v('smartM')}\n- [A] Alcançável: ${v('smartA')}\n- [R] Relevante: ${v('smartR')}\n- [T] Temporal: ${v('smartT')}\n\n`+ 
+            `7. PLANO DE AÇÃO ORGÂNICO (5W2H)\n`+ 
+            `---------------------------------------------------------\n`+ 
+            `O quê: ${v('wWhat')}\nPor quê: ${v('wWhy')}\nOnde: ${v('wWhere')}\nQuando: ${v('wWhen')}\nQuem: ${v('wWho')}\nComo: ${v('wHow')}\nQuanto custará: ${v('wHowMuch')}\n\n`+ 
+            `8. DIRETRIZES E INDICADORES DE ACOMPANHAMENTO\n`+ 
+            `---------------------------------------------------------\n`+ 
+            `Indicador 1: ${v('ind1')} | Atual: ${v('ind1a')} | Meta: ${v('ind1m')} | Período: ${v('ind1f')}\n`+ 
+            `Indicador 2: ${v('ind2')} | Atual: ${v('ind2a')} | Meta: ${v('ind2m')} | Período: ${v('ind2f')}\n`+ 
+            `Indicador 3: ${v('ind3')} | Atual: ${v('ind3a')} | Meta: ${v('ind3m')} | Período: ${v('ind3f')}\n\n`+ 
+            `9. MAPEAMENTO DE RISCOS E PREVENÇÃO\n`+ 
+            `---------------------------------------------------------\n`+ 
+            `Risco 1: ${v('risco1')} -> Ação Preventiva: ${v('prev1')}\nRisco 2: ${v('risco2')} -> Ação Preventiva: ${v('prev2')}\n\n`+ 
+            `10. SÍNTESE DO CONSULTOR / GESTOR\n`+ 
+            `---------------------------------------------------------\n`+
+            `Este planejamento inicial serve como bússola para retirar a propriedade rural do ciclo de improvisação climática e de mercado, conduzindo-a a métricas profissionais de governança. O diagnóstico cruzou os gargalos produtivos e focou esforços na dor mais urgente do negócio. Recomenda-se revisitar este documento a cada ciclo produtivo (safra/entresafra) para manter os indicadores alinhados à realidade do campo.`; 
+            
+            const r = document.getElementById('relatorio'); 
+            r.textContent = texto; 
+            r.style.display = 'block'; 
+            r.scrollIntoView({behavior:'smooth'}); 
+        }
+
+        // Inicializa o rótulo do foco do problema no primeiro carregamento
+        window.onload = function() {
+            atualizarTotais();
+        };
+    </script>
+</body>
+</html>
